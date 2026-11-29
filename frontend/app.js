@@ -6,7 +6,7 @@
    Backend address: http://localhost:8080 by default. To change it, add this BEFORE app.js:
    <script>window.RG_API_BASE = 'https://your-server';</script> */
 (function () {
-  const ORIGIN = (window.RG_API_BASE || 'http://localhost:8080').replace(/\/+$/, '');
+  const ORIGIN = (window.RG_API_BASE || 'https://roadguard-backend-tgwo.onrender.com').replace(/\/+$/, '');
   const API = ORIGIN + '/api';
   const TOKEN_KEY = 'roadguard_token';
 
