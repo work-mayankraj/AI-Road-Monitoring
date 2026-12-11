@@ -1,108 +1,313 @@
 # RoadGuard AI
+### Intelligent Road Monitoring & Civic Infrastructure Management
 
-Pothole detection + civic complaints (college project).
+**Building safer roads through intelligent monitoring, geospatial visualization, and digital civic reporting.**
 
+RoadGuard AI is a web-based road monitoring and civic complaint management platform designed to simplify pothole reporting, visualize road infrastructure issues, and streamline complaint resolution.
+
+The platform provides a citizen-facing interface for reporting road issues and an administrative interface for managing and tracking complaints. Its architecture is designed to support future integration of computer vision technologies for automated pothole detection.
+
+---
+
+## 1. Project Overview
+
+Road infrastructure deterioration, particularly potholes, presents significant challenges for road safety, transportation efficiency, and urban maintenance.
+
+Traditional reporting processes can be fragmented and lack centralized visibility.
+
+RoadGuard AI addresses these challenges through a unified digital platform that connects citizens, road-condition reporting, geospatial visualization, and administrative complaint management.
+
+### Project Objectives
+
+- Simplify road damage reporting for citizens.
+- Centralize road issue and complaint information.
+- Enable location-based visualization of reported issues.
+- Improve transparency in complaint tracking.
+- Establish an extensible architecture for AI-powered road analysis.
+
+## 2. Key Features
+
+| Module | Capabilities |
+|---|---|
+| User Management | Registration, login, JWT authentication |
+| Road Uploads | Image uploads and video preview frame processing |
+| Detection Management | Detection records, confidence values and verification |
+| Geospatial Visualization | Interactive map-based issue visualization |
+| Complaint Management | Complaint creation, tracking and status updates |
+| Administration | User, upload, detection and complaint oversight |
+| Access Control | Role-based authorization for users and administrators |
+
+## 3. System Architecture
+
+RoadGuard AI follows a layered architecture that separates the presentation layer, application services, persistence layer, and planned machine learning integration.
+
+```text
+                 CLIENT LAYER
+          ┌──────────────────────┐
+          │   Citizen Portal     │
+          │   Admin Dashboard    │
+          └──────────┬───────────┘
+                     │
+                HTTP / JWT
+                     │
+                     ▼
+             APPLICATION LAYER
+          ┌──────────────────────┐
+          │   Spring Boot API    │
+          │                      │
+          │ Authentication       │
+          │ Upload Management    │
+          │ Detection Services   │
+          │ Complaint Services   │
+          └──────────┬───────────┘
+                     │
+                     ▼
+             PERSISTENCE LAYER
+          ┌──────────────────────┐
+          │     PostgreSQL       │
+          │                      │
+          │ Users                │
+          │ Uploads               │
+          │ Detections            │
+          │ Complaints            │
+          └──────────────────────┘
+
+          FUTURE ML INTEGRATION
+          ┌──────────────────────┐
+          │ Python / YOLO        │
+          │ OpenCV               │
+          │ Automated Detection │
+          └──────────────────────┘
 ```
-Citizen website (frontend/)  ──HTTP + JWT──▶  Spring Boot REST API (backend/)  ──JPA──▶  PostgreSQL
-Administrator dashboard (frontend/admin.html) ─┘
-```
 
-| Part | Status |
-|------|--------|
-| `frontend/` – HTML + Tailwind + Leaflet | Done, now talks to the backend API |
-| `backend/` – Spring Boot 3, Spring Security, JPA | **Phase 1 + 2 done** (REST APIs, PostgreSQL, JWT, roles) |
-| `database/schema.sql` | Reference schema (the backend also creates the tables itself) |
-| `ml-service/` – Python YOLO + OpenCV | Not built yet. Detection is a **sample/mock** engine behind the `DetectionEngine` interface |
+## 4. Technology Stack
 
-## Run it
+| Layer | Technology |
+|---|---|
+| Frontend | HTML5, Tailwind CSS, JavaScript |
+| Mapping | Leaflet.js, OpenStreetMap |
+| Backend | Java 17, Spring Boot 3.3.5 |
+| Security | Spring Security, JWT |
+| ORM | Spring Data JPA, Hibernate |
+| Database | PostgreSQL |
+| Build Tool | Maven |
+| Containerization | Docker Compose |
+| Planned AI/ML | Python, YOLO, OpenCV |
 
-You need: Java 17+, Maven, PostgreSQL 14+ (or Docker), Node (only to serve the frontend).
+## 5. Backend Design
 
-**1. Database**
+The backend provides RESTful APIs for application functionality and data management.
+
+### Core Domain Entities
+
+| Entity | Responsibility |
+|---|---|
+| User | User identity, authentication and roles |
+| Upload | Uploaded media and associated frames |
+| Detection | Individual pothole detection records |
+| Complaint | Citizen complaints and resolution status |
+
+### Authentication and Authorization
+
+The application implements:
+
+- JWT-based authentication.
+- BCrypt password hashing.
+- Role-based access control.
+- Protected administrative endpoints.
+- User-specific resource authorization.
+- Backend-enforced permission checks.
+
+## 6. API Reference
+
+All API responses use JSON unless otherwise specified.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate user |
+| GET | `/api/auth/me` | Retrieve current user |
+| POST | `/api/uploads` | Create a media upload |
+| GET | `/api/uploads` | Retrieve user uploads |
+| GET | `/api/uploads/{id}` | Retrieve upload details |
+| GET | `/api/detections` | Retrieve detections |
+| GET | `/api/detections/{id}` | Retrieve detection details |
+| PATCH | `/api/detections/{id}/status` | Update detection status |
+| POST | `/api/complaints` | Submit a complaint |
+| GET | `/api/complaints` | Retrieve complaints |
+| PATCH | `/api/complaints/{id}` | Edit pending complaint |
+| GET | `/api/admin/complaints` | Retrieve all complaints |
+| PATCH | `/api/admin/complaints/{id}/status` | Update complaint status |
+
+Authenticated endpoints require:
+
+`Authorization: Bearer <token>`
+
+## 7. Database
+
+PostgreSQL is used as the primary relational database.
+
+The application manages the following principal data relationships:
+
+- Users and their uploaded media.
+- Uploads and their associated frames.
+- Frames and their detection records.
+- Complaints and associated confirmed detections.
+
+Database tables are managed through the application's JPA configuration. A reference SQL schema is also provided.
+
+## 8. Installation and Configuration
+
+### Prerequisites
+
+- Java Development Kit 17 or later
+- Maven
+- PostgreSQL 14 or later
+- Docker and Docker Compose (optional)
+- Node.js (for frontend development server)
+- Git
+
+### Step 1 — Clone the Repository
+
 ```bash
-docker compose up -d          # PostgreSQL on localhost:5432, database "roadguard", user/password postgres/postgres
-```
-(or create a database named `roadguard` in your own PostgreSQL and set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)
+git clone https://github.com/work-mayankraj/AI-Road-Monitoring.git
 
-**2. Backend** – http://localhost:8080
+cd AI-Road-Monitoring
+```
+
+### Step 2 — Start PostgreSQL
+
+```bash
+docker compose up -d
+```
+
+Default local development configuration:
+
+| Parameter | Value |
+|---|---|
+| Database | `roadguard` |
+| Username | `postgres` |
+| Password | `postgres` |
+| Port | `5432` |
+
+### Step 3 — Configure Environment
+
+Configure the database and security environment variables before running the backend.
+
+```bash
+export DB_URL="jdbc:postgresql://localhost:5432/roadguard"
+export DB_USERNAME="postgres"
+export DB_PASSWORD="your_password"
+
+export JWT_SECRET="your_base64_encoded_secret"
+```
+
+Generate a suitable JWT secret using:
+
+```bash
+openssl rand -base64 32
+```
+
+### Step 4 — Start Backend
+
 ```bash
 cd backend
 mvn spring-boot:run
 ```
-Tables are created automatically. On first start it creates the demo accounts below.
 
-**3. Frontend** – http://localhost:3000
+Backend:
+
+`http://localhost:8080`
+
+### Step 5 — Start Frontend
+
+Open a separate terminal:
+
 ```bash
 cd frontend
 npx serve .
 ```
 
-If you serve the frontend on a different port, add that origin to `CORS_ORIGINS`
-(already allowed: 3000, 5500, 8000 on localhost / 127.0.0.1). If the backend is not on
-`localhost:8080`, put `<script>window.RG_API_BASE = 'http://host:port';</script>` before `app.js`.
+Frontend:
 
-### Demo accounts (created by the backend on first start)
-- User: `user@demo.com` / `demo123`
-- Administrator: `admin@demo.com` / `admin123`
+`http://localhost:3000`
 
-Public registration always creates a normal user. The only way to get an administrator is the seeded
-account (set `ADMIN_EMAIL` / `ADMIN_PASSWORD` before the first start), or changing `role` in the database.
+Refer to the environment configuration section in the backend README or application configuration for additional settings.
 
-### Configuration (environment variables)
-| Variable | Default | Meaning |
-|----------|---------|---------|
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | local postgres | Database connection |
-| `JWT_SECRET` | dev key in `application.properties` | Base64, ≥ 32 bytes. **Set your own** (`openssl rand -base64 32`) |
-| `JWT_EXPIRATION_MINUTES` | 1440 | Token lifetime |
-| `CORS_ORIGINS` | localhost:3000/5500/8000 | Comma-separated frontend origins |
-| `UPLOAD_DIR` | `./uploads` | Where frame pictures are stored |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin User / admin@demo.com / admin123 | Seeded administrator |
-| `SEED_DEMO_USER` | true | Create `user@demo.com` |
-| `DDL_AUTO` | update | Use `validate` if you created tables from `database/schema.sql` |
+## 9. Current Implementation Status
 
-## Phase 1 – Backend and database
+| Component | Status |
+|---|---|
+| Web frontend | Implemented |
+| Spring Boot REST APIs | Implemented in code |
+| JWT authentication | Implemented in code |
+| Role-based authorization | Implemented in code |
+| PostgreSQL configuration | Implemented in code |
+| Upload and complaint workflows | Implemented in code |
+| Mock detection engine | Implemented |
+| YOLO-based detection | Planned |
+| Original video processing | Planned |
+| Production deployment | Pending |
 
-**Entities** (`backend/src/main/java/com/roadguard/entity`)
+**Implementation note:** The current `MockDetectionEngine` generates sample detection records. Real computer vision-based pothole detection has not yet been integrated. The frontend currently extracts up to six preview frames from videos; the original video is not uploaded. The backend also requires compilation and validation against a running PostgreSQL database.
 
-| Entity | Table | Notes |
-|--------|-------|-------|
-| `User` | `users` | name, unique email, BCrypt password hash, role `USER`/`ADMIN` |
-| `Upload` | `uploads`, `upload_frames` | one video or JPEG photo, its frames (picture URL + time) and photo location |
-| `Detection` | `detections` | one pothole in one frame: confidence, box, location, status `PENDING/CONFIRMED/REJECTED` |
-| `Complaint` | `complaints`, `complaint_detections` | many detections per complaint (a detection belongs to one complaint), severity, status `PENDING/IN_PROGRESS/RESOLVED` |
+## 10. Future Development
 
-**REST API** (all JSON; everything except register/login and frame pictures needs `Authorization: Bearer <token>`)
+The following enhancements are planned:
 
-| Method | Path | Who | What |
-|--------|------|-----|------|
-| POST | `/api/auth/register` | public | Create a user account, returns a token |
-| POST | `/api/auth/login` | public | Returns a token (`role` field optional: `user`/`admin`) |
-| GET | `/api/auth/me` | any | Current user |
-| POST | `/api/uploads` | user | Create upload (+ frames as JPEG data URLs, GPS track) and run detection |
-| GET | `/api/uploads`, `/api/uploads/{id}` | user | Own uploads |
-| GET | `/api/detections`, `/api/detections/{id}` | user | Own detections |
-| PATCH | `/api/detections/{id}/status` | user | `confirmed` / `rejected` / `pending` (locked once in a complaint) |
-| POST | `/api/complaints` | user | `{detectionIds, description, severity}` – confirmed, own, not already reported |
-| GET | `/api/complaints`, `/api/complaints/{id}` | user | Own complaints (`id` looks like `C-1001`) |
-| PATCH | `/api/complaints/{id}` | user | Edit description while `pending` |
-| GET | `/api/admin/complaints?status=` | admin | All complaints |
-| PATCH | `/api/admin/complaints/{id}/status` | admin | `pending` / `in_progress` / `resolved` |
-| GET | `/api/admin/detections`, `/uploads`, `/users` | admin | Everything, all users |
-| GET | `/api/files/frames/{uuid}.jpg` | public link | Frame picture (random UUID name; `?download=1` to download) |
+1. **AI-Based Detection:** Integrate YOLO and OpenCV for automated pothole detection.
+2. **Video Processing:** Develop a dedicated machine learning service for processing original video files.
+3. **Geospatial Intelligence:** Improve location-based road issue analysis.
+4. **AI-Assisted Reporting:** Explore automated complaint classification and summarization.
+5. **Analytics Dashboard:** Introduce road-condition statistics and reporting.
+6. **Cloud Deployment:** Deploy the frontend, backend, and database using a production-ready infrastructure.
 
-Errors are JSON: `{"status": 400, "message": "..."}`.
+## 11. Repository Structure
 
-## Phase 2 – Authentication
+```text
+AI-Road-Monitoring/
+│
+├── frontend/
+│   ├── index.html
+│   ├── login.html
+│   ├── register.html
+│   ├── dashboard.html
+│   ├── upload.html
+│   ├── processing.html
+│   ├── map.html
+│   ├── complaint.html
+│   ├── admin.html
+│   └── app.js
+│
+├── backend/
+│   └── src/
+│
+├── database/
+│   └── schema.sql
+│
+├── docker-compose.yml
+└── README.md
+```
 
-- Registration and login with BCrypt-hashed passwords; login returns a signed **JWT** (HS256, contains email, name, role).
-- `JwtAuthFilter` reads the `Authorization: Bearer` header on every request. The role is re-read from the database, so it can't be faked in the token.
-- **Authorization:** `/api/admin/**` requires `ROLE_ADMIN` (403 otherwise); everything else requires a valid login (401 otherwise). Users only ever see or change their own uploads, detections and complaints – other people's ids answer 404.
-- **Frontend:** `frontend/app.js` stores the token, loads data from the API into memory (`RG.ready`), and sends confirm/reject, uploads, complaints and admin status changes to the backend. The role checks in the browser only decide which page to show; the backend enforces the real permissions.
+## 12. Contributing
 
-## Notes / next steps
+Contributions and technical suggestions are welcome.
 
-- Detection is a placeholder (`MockDetectionEngine`: one sample detection per frame). The ML service (YOLO + OpenCV) should implement `DetectionEngine` and receive the real video, not just the preview frames.
-- The browser extracts up to 6 preview frames from a video; the original video file is not uploaded yet.
-- The token is kept in `localStorage` (simple for a college project). All text shown from the API is HTML-escaped; for a production site consider httpOnly cookies, rate limiting on login, and HTTPS.
-- Frame pictures are served without login because `<img>` tags can't send a token. Their names are random and unguessable.
-- The backend was written without Maven/PostgreSQL access, so it has not been compiled or run against a real database yet. Run `mvn spring-boot:run` first and fix anything it reports. The frontend API layer was tested against a fake server.
+1. Fork the repository.
+2. Create a dedicated feature branch.
+3. Implement and test your changes.
+4. Submit a pull request with a clear description.
+
+## 13. License
+
+Refer to the repository for applicable licensing information.
+
+---
+
+## Project Information
+
+**Project:** RoadGuard AI  
+**Repository:** [AI-Road-Monitoring](https://github.com/work-mayankraj/AI-Road-Monitoring)  
+**Domain:** Intelligent Transportation Systems · Computer Vision · Civic Technology
+
+*Engineering technology for safer roads and more responsive infrastructure management.*
